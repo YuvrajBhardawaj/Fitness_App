@@ -1,7 +1,7 @@
 package com.project.bmi_calculator;
 
 import android.os.Bundle;
-
+import android.content.SharedPreferences;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -54,6 +54,7 @@ public class ProfileFragment extends Fragment {
     int heightFt;
     int heightIn;
     double bmi;
+    boolean hasBmi;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -69,10 +70,24 @@ public class ProfileFragment extends Fragment {
         if (bundle != null) {
             name = bundle.getString("name");
             age = bundle.getInt("age");
-            weight = bundle.getInt("weight");
-            heightFt = bundle.getInt("heightFt");
-            heightIn = bundle.getInt("heightIn");
-            bmi = bundle.getDouble("bmi");
+        }
+
+        // Get our persistent local storage.
+        SharedPreferences preferences =
+                requireActivity().getSharedPreferences(
+                        "FitnessData",
+                        android.content.Context.MODE_PRIVATE
+                );
+        hasBmi = preferences.getBoolean("hasBmi", false);
+        if (hasBmi) {
+
+            weight = preferences.getInt("weight", 0);
+
+            heightFt = preferences.getInt("heightFt", 0);
+
+            heightIn = preferences.getInt("heightIn", 0);
+
+            bmi = preferences.getFloat("bmi", 0f);
         }
     }
 
@@ -94,9 +109,30 @@ public class ProfileFragment extends Fragment {
 
         txtName.setText(name);
         txtAge.setText("Age: " + age);
-        txtWeight.setText("Weight: " + weight + " kg");
-        txtHeight.setText("Height: " + heightFt + "'" + heightIn + "\"");
-        txtBmi.setText(String.format("BMI: %.2f", bmi));
+        if (hasBmi) {
+
+            txtWeight.setText(
+                    "Weight: " + weight + " kg"
+            );
+
+            txtHeight.setText(
+                    "Height: " + heightFt + "'" + heightIn + "\""
+            );
+
+            txtBmi.setText(
+                    String.format("BMI: %.2f", bmi)
+            );
+
+        } else {
+
+            txtWeight.setText("No BMI data yet");
+
+            txtHeight.setText("");
+
+            txtBmi.setText(
+                    "Calculate your BMI first"
+            );
+        }
 
         return view;
     }

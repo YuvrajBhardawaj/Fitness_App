@@ -1,5 +1,6 @@
 package com.project.bmi_calculator;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -18,6 +19,8 @@ public class MainActivity extends AppCompatActivity implements BmiFragment.OnBmi
     int heightFt;
     int heightIn;
     double bmi;
+
+    SharedPreferences preferences;
     @Override
     public void onBmiCalculated(
             int weight,
@@ -30,6 +33,21 @@ public class MainActivity extends AppCompatActivity implements BmiFragment.OnBmi
         this.heightFt = heightFt;
         this.heightIn = heightIn;
         this.bmi = bmi;
+
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putInt("weight", weight);
+
+        editor.putInt("heightFt", heightFt);
+
+        editor.putInt("heightIn", heightIn);
+
+        editor.putFloat("bmi", (float) bmi);
+
+        // Indicates that the user has calculated a BMI at least once.
+        editor.putBoolean("hasBmi", true);
+
+        //Apply changes
+        editor.commit();
     }
 
     @Override
@@ -37,6 +55,7 @@ public class MainActivity extends AppCompatActivity implements BmiFragment.OnBmi
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        preferences = getSharedPreferences("FitnessData",MODE_PRIVATE);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -90,18 +109,14 @@ public class MainActivity extends AppCompatActivity implements BmiFragment.OnBmi
                 btnProfile.setSelected(true);
 
                 Bundle bundle = new Bundle();
-                bundle.putString("name", "Yuvraj");
-                bundle.putInt("age", 22);
-                bundle.putInt("weight", weight);
-                bundle.putInt("heightFt", heightFt);
-                bundle.putInt("heightIn", heightIn);
-                bundle.putDouble("bmi", bmi);
+                bundle.putString("name", name);
+                bundle.putInt("age", age);
 
                 ProfileFragment profileFragment = new ProfileFragment();
                 profileFragment.setArguments(bundle);
                 FragmentManager manager = getSupportFragmentManager();
                 manager.beginTransaction()
-                        .replace(R.id.fragmentContainerView, profileFragment) //Initislly we was passing .class file but now
+                        .replace(R.id.fragmentContainerView, profileFragment) //Initially we was passing .class file but now
                         .setReorderingAllowed(true)                           //we are passing obj of the fragment with bundle
                         .commit();
             }
