@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">BMI_Calculator</string>
+    <string name="app_wt">Enter Your Weight</string>
+    <string name="app_htF">Enter Your Height(in Ft)</string>
+    <string name="app_htI">Enter Your Height(in Inch)</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+</resources>
